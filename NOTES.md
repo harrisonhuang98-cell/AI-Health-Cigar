@@ -130,3 +130,8 @@ Docs: https://vercel.com/docs/functions/runtimes/node-js and https://vercel.com/
 - Short complete sentences, contractions and ordinary punctuation support spoken delivery. No extra menus, unnecessary questions, repetition, slogans, pressure, guilt or exaggerated promises. Safety guidance and requested detail may exceed the default length.
 - Live fictional checks: ordinary craving reply 27 words; urgent chest-pain/breathing reply 27 words with emergency direction. Seven automated tests pass. Model outputs vary; these are spot checks.
 - This changes wording, not the installed browser voice. Existing voice selection, audio controls, browser saving and server credentials are unchanged.
+
+## Slightly shorter replies — December 11, 2026
+- Ordinary replies now target 15–25 words instead of 15–35. Other instructions, safety guidance, voice controls and saving are unchanged.
+- Real AI check succeeded with a 26-word coping reply. Length is a model instruction, not a hard cutoff; essential safety information is retained.
+- All seven tests pass. Corrected the midnight test to use its simulated clock consistently instead of the actual current date; no additional app behavior changed.

@@ -17,7 +17,7 @@ test('open page updates across midnight without overwriting drafts or saving dat
   class Clock extends Date { constructor(...args) { super(...(args.length ? args : [current])); } }
   const source = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8').replace(/^import .*;\r?\n/, '');
   runInNewContext(source, {
-    document, Date: Clock, smokeFreeDays,
+    document, Date: Clock, smokeFreeDays: (date, now = new Clock()) => smokeFreeDays(date, now),
     loadState: () => ({ cravings: [], quitDate: '2026-11-19' }),
     saveState() { assert.fail('Clock updates must not write storage'); },
     setInterval(fn) { tick = fn; },
