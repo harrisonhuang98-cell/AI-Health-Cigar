@@ -61,3 +61,9 @@ nav{gap:clamp(8px,3vw,24px)}
 .wheel{transform-box:fill-box;transform-origin:center}
 .chapters button{position:relative}
 .earned:after{content:'★';position:absolute;top:-14px;right:-2px;color:#ffde42;text-shadow:0 2px 2px #592474;font-size:21px;animation:appear .35s}
+.ending{display:block;padding:clamp(20px,4vh,52px) 16px}
+.medal{width:min(36vw,23vh);margin:auto;filter:drop-shadow(0 6px 0 #47255f)}
+.score{font-weight:bold;color:#67309b}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.choices .action{margin:0}
+.choices .shelf{background:#50318a;color:white;box-shadow:0 4px #281652}

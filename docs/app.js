@@ -69,8 +69,30 @@ function shelf(){
  window.scrollTo(0,0)
 }
 home.onclick=shelf
+function finish(){
+ page=stories[book].length
+ saveSetting('page'+book,0)
+ const missing=earned[book].indexOf(false)
+ const count=earned[book].filter(Boolean).length
+ main.innerHTML=`<article class="story ending">
+ <div class="medal">${svg(group(125,125,1,0,planet(book?'#ff9e53':'#bccafa',book?'#ed593c':'#836599')),250,250)}</div>
+ <h2>${book?'Mars dance party!':'Moon mission complete!'}</h2>
+ <p>${book?'Johnny bowed. His socks took an encore.':'Back home, Johnny spotted a crumb in the sky. The Moon winked.'}</p>
+ <p class="score">★ ${count} of ${page} stars earned</p>
+ <div class="choices">${missing<0?'':'<button class="action find">Find a missing star</button>'}
+ <button class="action replay">Read again</button>
+ <button class="action shelf">Bookshelf</button></div></article>`
+ if(missing>=0)main.querySelector('.find').onclick=()=>turn(missing)
+ main.querySelector('.replay').onclick=()=>turn(0)
+ main.querySelector('.shelf').onclick=shelf
+ main.querySelector('button').focus({preventScroll:true})
+ window.scrollTo(0,0)
+ play([392,494,587,784,988])
+ burst(innerWidth/2,innerHeight*.36,48)
+}
 function turn(n){
  if(book<0)return
+ if(n===stories[book].length)return finish()
  play([440,587])
  if(!stories[book][n])return shelf()
  page=n
@@ -80,7 +102,7 @@ function turn(n){
  const scene=stars(900,360,110)+group(450,1535,12,0,planet(book?'#ff9255':'#bccafa','#836599'))+
  '<g id="actor">'+group(450,art===rocket?156:art===rover?245:195,art===rocket?.94:1,0,art)+'</g>'
  main.innerHTML=`<article class="story"><button class="scene" aria-label="${label}">${svg(scene,900,360,'slice')}</button><h2>${title}</h2><p>${line}</p><button class="action">${label} ✦</button></article>
- <nav><button class="circle" aria-label="Previous page">${icon('M20 12H4l7-7m-7 7 7 7')}</button><div class="chapters">${stories[book].map(([name],i)=>`<button title="${name}" aria-label="Page ${i+1}, ${name}" aria-current="${i===page?'page':'false'}">${i+1}</button>`).join('')}</div><button class="circle" aria-label="${end?'Bookshelf':'Next page'}">${end?icon('M3 11l9-8 9 8v10H3Z'):icon('M4 12h16l-7-7m7 7-7 7')}</button></nav>`
+ <nav><button class="circle" aria-label="Previous page">${icon('M20 12H4l7-7m-7 7 7 7')}</button><div class="chapters">${stories[book].map(([name],i)=>`<button title="${name}" aria-label="Page ${i+1}, ${name}" aria-current="${i===page?'page':'false'}">${i+1}</button>`).join('')}</div><button class="circle" aria-label="${end?'Finish story':'Next page'}">${end?icon('M5 21V3l14 5-14 5'):icon('M4 12h16l-7-7m7 7-7 7')}</button></nav>`
  const [stage,action,prev,next]=main.querySelectorAll('.scene,.action,nav>.circle'),actor=document.querySelector('#actor')
  main.querySelectorAll('.chapters button').forEach((b,i)=>b.onclick=()=>turn(i))
  markStars()
