@@ -81,3 +81,5 @@ g:nth-child(2n)>.target>circle:first-child{stroke:#64ffef}
  .scene{height:min(40svh,68vw)}
  .action{font-size:15px}
 }
+.target.caught{transition:none}
+@media(prefers-reduced-motion:reduce){.target{transition:none}}

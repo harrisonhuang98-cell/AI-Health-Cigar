@@ -58,6 +58,32 @@ stories[1].splice(5,0,
  quest('The great wheel hunt','One last bump shook three wheels loose. Pip caught the fourth on his antenna.','Recover a wheel',bot,repeat(group(0,0,.75,0,wheel)),'Good as new! Pip started humming.','rotate(360deg)'),
  quest('Pip’s first song','Pip knew three notes. Johnny knew three dance moves. What could go wrong?','Play a note',bot,repeat(note),'The whole crater bounced to the beat!','translateY(-24%) rotate(25deg)'))
 
+function react(piece,actor,reduced){
+ piece.getAnimations().forEach(a=>a.cancel())
+ if(reduced)return
+ const id=originalIds[book][page]
+ const slot=Number(piece.dataset.item)
+ const toward='translate('+(1-slot)*140+'px,140px) '
+ const responses=[
+ [
+ ['scale(1.24) rotate(35deg)','scale(.3) rotate(180deg)'],
+ ['scale(1.32)','scale(1.65)'],
+ ['translateY(-12px)',toward+'scale(.12) rotate(35deg)'],
+ ['rotate(-40deg)',toward+'scale(.2) rotate(300deg)']
+ ],
+ [
+ ['scale(.8)','translateY(-130px) rotate(270deg)'],
+ ['scale(1.15)',toward+'scale(.1)'],
+ ['translateY(25px) rotate(90deg)',toward+'scale(.36) rotate(380deg)'],
+ ['translateY(-12px) rotate(-18deg)','translateY(-95px) rotate(30deg) scale(1.4)']
+ ]]
+ const [mid,end]=responses[book][id-4]
+ piece.animate([{opacity:1,transform:'none'},{opacity:1,transform:mid,offset:.35},
+ {opacity:0,transform:end}],{duration:id===5&&book===0?250:550,easing:'ease-out'})
+ if(book===1&&id===7){
+ actor.closest('svg').animate({filter:['none','hue-rotate('+(slot+1)*85+'deg)','none']},460)
+ }
+}
 function targets(items){
  return items.map((item,i)=>group(310+i*140,73,1,0,
  `<g data-item="${i}" class="target">${dot(0,0,56,'#161553')}${item}</g>`)).join('')
@@ -165,7 +191,10 @@ function turn(n){
  stage.onclick=action.onclick=e=>{
  if(task){
  if(hits===pieces.length){
- pieces.forEach(piece=>piece.classList.remove('caught'))
+ pieces.forEach(piece=>{
+ piece.getAnimations().forEach(a=>a.cancel())
+ piece.classList.remove('caught')
+ })
  hits=0
  }
  const piece=e.target.closest('[data-item]')||pieces.find(p=>!p.classList.contains('caught'))
@@ -173,6 +202,7 @@ function turn(n){
  const rect=piece.getBoundingClientRect()
  burst(rect.x+rect.width/2,rect.y+rect.height/2,14)
  piece.classList.add('caught')
+ react(piece,actor,reduced)
  hits++
  play([notes[Number(piece.dataset.item)]])
  if(hits<pieces.length){
