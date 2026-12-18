@@ -67,3 +67,17 @@ nav{gap:clamp(8px,3vw,24px)}
 .choices{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
 .choices .action{margin:0}
 .choices .shelf{background:#50318a;color:white;box-shadow:0 4px #281652}
+.target{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .28s,opacity .28s;color:#ff83db}
+.target>circle:first-child{stroke:#ff83db;stroke-width:4}
+g:nth-child(2n)>.target{color:#64ffef}
+g:nth-child(2n)>.target>circle:first-child{stroke:#64ffef}
+.target:hover{transform:scale(1.1)}
+.target.caught{opacity:0;transform:scale(.15) rotate(120deg)}
+.chapters button{width:clamp(23px,7vw,38px);height:clamp(30px,7vw,38px)}
+@media(max-width:480px){
+ .chapters{gap:1px}
+ nav{gap:5px}
+ .chapters button{width:calc((100vw - 112px)/8);font-size:14px}
+ .scene{height:min(40svh,68vw)}
+ .action{font-size:15px}
+}

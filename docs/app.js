@@ -16,6 +16,52 @@ const stories=[
  ['Bumps ahead','Johnny built a little rover. It found every bump on Mars.','Drive the rover',rover,['translateX(-90%)','translate(-45%,-20%) rotate(15deg)','','translate(45%,-25%) rotate(-22deg)','translateX(90%)',''],[220,330,220,440,220]],
  ['A Martian dance','Johnny built a dance floor. Even his socks knew the steps!','Do the Mars dance',boy,['','rotate(-32deg)','translateY(-16%) rotate(32deg)','rotate(-32deg)','rotate(32deg)',''],[330,392,494,392,660]]
  ]]
+// Keep the original page numbers as storage IDs, even when the story grows.
+const originalIds=[[0,4,5,1,6,2,7,3],[0,1,4,5,2,6,7,3]]
+const starShape='<path d="M0-44 14-15 46-10 23 12 28 44 0 29-28 44-23 12-46-10-14-15Z" fill="#ffe657" stroke="#fff7bd" stroke-width="5"/>'
+const bunny=`<g fill="ivory" stroke="#382578" stroke-width="6">
+<ellipse cx="-35" cy="-71" rx="23" ry="69" transform="rotate(-13 -35 -71)"/>
+<ellipse cx="35" cy="-71" rx="23" ry="69" transform="rotate(13 35 -71)"/>
+<ellipse cy="57" rx="68" ry="69"/><ellipse rx="87" ry="72"/>
+<path d="M-22 24Q-10 42 0 23Q10 42 22 24" fill="none"/></g>`+
+ dot(-31,-6,10,'#28235c')+dot(31,-6,10,'#28235c')+dot(0,15,9,'#fc7fad')+
+ dot(-56,16,12,'#ffabcd')+dot(56,16,12,'#ffabcd')
+const bot=`<g stroke="#241852" stroke-width="8" fill="#54ebe6">
+<path d="M0-70V-118M-55 50L-119 0M55 50L119 0"/>
+<rect x="-60" y="12" width="120" height="95" rx="23"/>
+<rect x="-100" y="-89" width="200" height="120" rx="40"/>
+<rect x="-78" y="-64" width="156" height="70" rx="30" fill="#261954"/></g>`+
+ dot(0,-120,17,'#ff6ca7')+dot(-36,-31,14,'#fdf053')+dot(36,-31,14,'#fdf053')+group(0,68,.55,0,starShape)
+const bread='<rect x="-44" y="-32" rx="14" width="88" height="64" fill="#fff2bc" stroke="#e78938" stroke-width="9"/>'
+const lettuce='<path d="M-46 0Q-33-65 0-30Q50-53 42 5Q35 49-6 30Q-49 43-46 0" fill="#80ef57"/>'
+const cheese='<path d="M-42 30V-23L42-42V30Z" fill="#ffdf38"/>'+dot(-21,5,10,'#ec9336')+dot(18,-9,8,'#ec9336')
+const carrot='<path d="M0 48L-25-18Q0-30 25-18Z" fill="#ff8a26"/><path d="M0-20l-18-24M0-20l17-24M0-20v-29" stroke="#81f456" stroke-width="9"/>'
+const bolt='<path d="M0-44H33L8-8H35L-17 48-8 9H-36Z" fill="#ffed43"/>'
+const note='<path d="M12 22V-39L39-24" stroke="currentColor" fill="none" stroke-width="12"/>'+dot(-4,22,21,'currentColor')
+const rock=group(0,0,.41,0,planet('#d8ab95','#975674'))
+const bubble=dot(0,0,40,'#63dfff99')+dot(-13,-18,10,'white')
+const repeat=item=>[item,item,item]
+function quest(title,line,label,art,items,reply,motion){
+ return [title,line,label,art,['',motion,''],[523,659,784,1047],{items,reply}]
+}
+stories[0].splice(1,0,
+ quest('The sky went out!','Three sleepy stars forgot to shine. Johnny needed their light to find the Moon.','Light a star',rocket,repeat(starShape),'A runway of starlight!','translateY(-22%) rotate(12deg)'),
+ quest('Bubble trouble','His fizzy drink escaped in three giant bubbles. One tried to wear his helmet!','Pop a bubble',boy,repeat(bubble),'POP! His helmet squeaked clean.','rotate(35deg) scale(.7)'))
+stories[0].splice(4,0,
+ quest('A twitch in the dust','Two ears poked out of a crater. A hungry moon bunny sniffed Johnny’s lunch.','Feed the bunny',bunny,repeat(carrot),'Crunch! The bunny pointed up.','translateY(-35%) rotate(-15deg)'))
+stories[0].splice(6,0,
+ quest('Lunch on the loose','The bunny sneezed. Johnny’s sandwich flew apart in slow motion!','Catch a piece',boy,[bread,lettuce,cheese],'Lunch rescued! Just in time.','translateX(20%) rotate(-22deg)'))
+stories[1].splice(2,0,
+ quest('Space potato storm','Three rocks blocked the landing strip. Johnny switched on the bathtub’s super jets.','Blast a rock',rocket,repeat(rock),'Clear for landing, Captain Socks!','rotate(-28deg) translateY(-12%)'),
+ quest('A rusty little beep','Under the bathtub sat a robot named Pip. His batteries were flat as pancakes.','Charge Pip',bot,repeat(bolt),'BEEP! Pip wants a ride.','scale(1.2) rotate(10deg)'))
+stories[1].splice(5,0,
+ quest('The great wheel hunt','One last bump shook three wheels loose. Pip caught the fourth on his antenna.','Recover a wheel',bot,repeat(group(0,0,.75,0,wheel)),'Good as new! Pip started humming.','rotate(360deg)'),
+ quest('Pip’s first song','Pip knew three notes. Johnny knew three dance moves. What could go wrong?','Play a note',bot,repeat(note),'The whole crater bounced to the beat!','translateY(-24%) rotate(25deg)'))
+
+function targets(items){
+ return items.map((item,i)=>group(310+i*140,73,1,0,
+ `<g data-item="${i}" class="target">${dot(0,0,56,'#161553')}${item}</g>`)).join('')
+}
 let book=-1,page=0,enabled=true,ctx
 const icon=d=>svg(`<path d="${d}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,24,24).replace('<svg','<svg width="24"')
 function controls(){
@@ -49,7 +95,7 @@ full.hidden=!document.fullscreenEnabled
 full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 document.onfullscreenchange=controls
 controls()
-const earned=stories.map((pages,i)=>pages.map((_,j)=>readSetting('star'+i+j)==='yes'))
+const earned=stories.map((pages,i)=>pages.map((_,j)=>readSetting('star'+i+originalIds[i][j])==='yes'))
 function markStars(){
  main.querySelectorAll('.chapters button').forEach((b,i)=>{
  if(earned[book][i]){
@@ -60,7 +106,7 @@ function markStars(){
 }
 function bookmark(i){
  const n=Number(readSetting('page'+i))
- return Number.isInteger(n)&&stories[i][n]?n:0
+ return Math.max(0,originalIds[i].indexOf(n))
 }
 function shelf(){
  book=-1
@@ -96,12 +142,12 @@ function turn(n){
  play([440,587])
  if(!stories[book][n])return shelf()
  page=n
- saveSetting("page"+book,page)
- const [title,line,label,art,steps,notes]=stories[book][page]
+ saveSetting("page"+book,originalIds[book][page])
+ const [title,line,label,art,steps,notes,task]=stories[book][page]
  const end=page===stories[book].length-1
  const scene=stars(900,360,110)+group(450,1535,12,0,planet(book?'#ff9255':'#bccafa','#836599'))+
- '<g id="actor">'+group(450,art===rocket?156:art===rover?245:195,art===rocket?.94:1,0,art)+'</g>'
- main.innerHTML=`<article class="story"><button class="scene" aria-label="${label}">${svg(scene,900,360,'slice')}</button><h2>${title}</h2><p>${line}</p><button class="action">${label} ✦</button></article>
+ '<g id="actor">'+group(450,task?231:art===rocket?156:art===rover?245:195,task ? .63:art===rocket?.94:1,0,art)+'</g>'+(task?targets(task.items):'')
+ main.innerHTML=`<article class="story"><button class="scene" aria-label="${label}">${svg(scene,900,360,'slice')}</button><h2>${title}</h2><p>${line}</p><button class="action" aria-live="polite">${task?label+" · 0/3":label+" ✦"}</button></article>
  <nav><button class="circle" aria-label="Previous page">${icon('M20 12H4l7-7m-7 7 7 7')}</button><div class="chapters">${stories[book].map(([name],i)=>`<button title="${name}" aria-label="Page ${i+1}, ${name}" aria-current="${i===page?'page':'false'}">${i+1}</button>`).join('')}</div><button class="circle" aria-label="${end?'Finish story':'Next page'}">${end?icon('M5 21V3l14 5-14 5'):icon('M4 12h16l-7-7m7 7-7 7')}</button></nav>`
  const [stage,action,prev,next]=main.querySelectorAll('.scene,.action,nav>.circle'),actor=document.querySelector('#actor')
  main.querySelectorAll('.chapters button').forEach((b,i)=>b.onclick=()=>turn(i))
@@ -114,9 +160,33 @@ function turn(n){
  ],{duration:650,easing:'ease-out'})
  actor.style.transformOrigin='center'
  actor.style.transformBox='fill-box'
- stage.onclick=action.onclick=()=>{
+ const pieces=[...stage.querySelectorAll('.target')]
+ let hits=0
+ stage.onclick=action.onclick=e=>{
+ if(task){
+ if(hits===pieces.length){
+ pieces.forEach(piece=>piece.classList.remove('caught'))
+ hits=0
+ }
+ const piece=e.target.closest('[data-item]')||pieces.find(p=>!p.classList.contains('caught'))
+ if(piece.classList.contains('caught'))return
+ const rect=piece.getBoundingClientRect()
+ burst(rect.x+rect.width/2,rect.y+rect.height/2,14)
+ piece.classList.add('caught')
+ hits++
+ play([notes[Number(piece.dataset.item)]])
+ if(hits<pieces.length){
+ main.querySelector('p').textContent=line
+ action.textContent=label+' · '+hits+'/3'
+ actor.getAnimations().forEach(a=>a.cancel())
+ if(!reduced)actor.animate([{transform:'none'},{transform:steps[1]},{transform:'none'}],380)
+ return
+ }
+ action.textContent='Play again ✦'
+ main.querySelector('p').textContent=task.reply
+ }
  earned[book][page]=true
- saveSetting('star'+book+page,'yes')
+ saveSetting('star'+book+originalIds[book][page],'yes')
  markStars()
  play(notes)
  actor.getAnimations().forEach(a=>a.cancel())
@@ -133,7 +203,7 @@ function turn(n){
  }else{
  const frames=steps.map(transform=>({transform:transform||'none'}))
  if(!reduced&&art===rocket){
- if(page===1||book===0){
+ if(!task&&(page===1||book===0)){
  // Move to the return path out of sight.
  frames[2].opacity=frames[3].opacity=0
  frames[2].offset=.49
