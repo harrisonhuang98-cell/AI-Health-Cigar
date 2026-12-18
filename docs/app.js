@@ -49,10 +49,14 @@ full.hidden=!document.fullscreenEnabled
 full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 document.onfullscreenchange=controls
 controls()
+function bookmark(i){
+ const n=Number(readSetting('page'+i))
+ return Number.isInteger(n)&&stories[i][n]?n:0
+}
 function shelf(){
  book=-1
- main.innerHTML='<h1>Choose a book</h1><div class="row">'+names.map((name,i)=>`<button class="book" style="--rim:${i?'#a62c53':'#23238c'}" aria-label="${name}">${cover(i)}</button>`).join('')+'</div>'
- main.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{book=i;turn(0)})
+ main.innerHTML='<h1>Choose a book</h1><div class="row">'+names.map((name,i)=>`<button class="book" style="--rim:${i?'#a62c53':'#23238c'}" aria-label="${name}${bookmark(i)?', resume page '+(bookmark(i)+1):''}">${cover(i)}${bookmark(i)?`<span class="resume">Resume · Page ${bookmark(i)+1}</span>`:''}</button>`).join('')+'</div>'
+ main.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{book=i;turn(bookmark(i))})
  window.scrollTo(0,0)
 }
 home.onclick=shelf
@@ -61,6 +65,7 @@ function turn(n){
  play([440,587])
  if(!stories[book][n])return shelf()
  page=n
+ saveSetting("page"+book,page)
  const [title,line,label,art,steps,notes]=stories[book][page]
  const end=page===stories[book].length-1
  const scene=stars(900,360,110)+group(450,1535,12,0,planet(book?'#ff9255':'#bccafa','#836599'))+

@@ -55,3 +55,4 @@ button[hidden]{display:none}
 .chapters button{width:38px;height:38px;border-radius:50%;background:#241755}
 .chapters button[aria-current=page]{background:#ffdc58;color:#231655;box-shadow:0 3px #e98729}
 nav{gap:clamp(8px,3vw,24px)}
+.resume{position:absolute;z-index:1;bottom:6%;left:9%;background:#281652;color:white;border-radius:30px;padding:7px 12px;font-weight:bold;font-size:clamp(12px,1.2vw,18px)}
