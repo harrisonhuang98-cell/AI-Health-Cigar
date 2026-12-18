@@ -85,7 +85,22 @@ function turn(n){
  stage.onclick=action.onclick=()=>{
  play(notes)
  actor.getAnimations().forEach(a=>a.cancel())
- actor.animate(reduced?{opacity:[1,.6,1]}:steps.map(transform=>({transform:transform||'none'})),{duration:reduced?180:1400,easing:'ease-in-out'})
+ const frames=steps.map(transform=>({transform:transform||'none'}))
+ if(!reduced&&art===rocket){
+ if(page===1||book===0){
+ // Move to the return path out of sight.
+ frames[2].opacity=frames[3].opacity=0
+ frames[2].offset=.49
+ frames[3].offset=.51
+ }
+ actor.querySelectorAll('path:nth-child(-n+2)').forEach(flame=>{
+ flame.style.transformBox='fill-box'
+ flame.style.transformOrigin='center top'
+ flame.getAnimations().forEach(a=>a.cancel())
+ flame.animate({transform:['scaleY(.6)','scaleY(1.25)','scaleY(.6)']},{duration:140,iterations:10})
+ })
+ }
+ actor.animate(reduced?{opacity:[1,.6,1]}:frames,{duration:reduced?180:1400,easing:'ease-in-out'})
  const r=stage.getBoundingClientRect()
  burst(r.x+r.width/2,r.y+r.height/2,32)
  }
