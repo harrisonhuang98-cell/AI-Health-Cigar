@@ -37,7 +37,14 @@ function play(notes){
  tone.stop(t+.34)
  })
 }
-sound.onclick=()=>{enabled=!enabled;controls();play([660])}
+function readSetting(key){
+ try{return localStorage.getItem('orbit.'+key)}catch{return null}
+}
+function saveSetting(key,value){
+ try{localStorage.setItem('orbit.'+key,value)}catch{}
+}
+enabled=readSetting('sound')!=='false'
+sound.onclick=()=>{enabled=!enabled;saveSetting('sound',enabled);controls();play([660])}
 full.hidden=!document.fullscreenEnabled
 full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 document.onfullscreenchange=controls
