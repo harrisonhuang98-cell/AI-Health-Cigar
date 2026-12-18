@@ -66,8 +66,9 @@ function turn(n){
  const scene=stars(900,360,110)+group(450,1535,12,0,planet(book?'#ff9255':'#bccafa','#836599'))+
  '<g id="actor">'+group(450,art===rocket?156:art===rover?245:195,art===rocket?.94:1,0,art)+'</g>'
  main.innerHTML=`<article class="story"><button class="scene" aria-label="${label}">${svg(scene,900,360,'meet')}</button><h2>${title}</h2><p>${line}</p><button class="action">${label} ✦</button></article>
- <nav><button class="circle" aria-label="Previous page">${icon('M20 12H4l7-7m-7 7 7 7')}</button>${page+1} / ${stories[book].length}<button class="circle" aria-label="${end?'Bookshelf':'Next page'}">${end?icon('M3 11l9-8 9 8v10H3Z'):icon('M4 12h16l-7-7m7 7-7 7')}</button></nav>`
- const [stage,action,prev,next]=main.querySelectorAll('button'),actor=document.querySelector('#actor')
+ <nav><button class="circle" aria-label="Previous page">${icon('M20 12H4l7-7m-7 7 7 7')}</button><div class="chapters">${stories[book].map(([name],i)=>`<button title="${name}" aria-label="Page ${i+1}, ${name}" aria-current="${i===page?'page':'false'}">${i+1}</button>`).join('')}</div><button class="circle" aria-label="${end?'Bookshelf':'Next page'}">${end?icon('M3 11l9-8 9 8v10H3Z'):icon('M4 12h16l-7-7m7 7-7 7')}</button></nav>`
+ const [stage,action,prev,next]=main.querySelectorAll('.scene,.action,nav>.circle'),actor=document.querySelector('#actor')
+ main.querySelectorAll('.chapters button').forEach((b,i)=>b.onclick=()=>turn(i))
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  actor.style.transformOrigin='center'
  actor.style.transformBox='fill-box'
