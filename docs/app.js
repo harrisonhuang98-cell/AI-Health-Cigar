@@ -78,6 +78,15 @@ function turn(n){
  const r=stage.getBoundingClientRect()
  burst(r.x+r.width/2,r.y+r.height/2,32)
  }
+ let start
+ stage.onpointerdown=e=>{if(e.isPrimary)start=e}
+ stage.onpointercancel=()=>{start=null}
+ stage.onpointerup=e=>{
+ if(!start||start.pointerId!==e.pointerId)return
+ const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY
+ start=null
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)turn(page+(dx<0?1:-1))
+ }
  prev.onclick=()=>turn(page-1)
  next.onclick=()=>turn(page+1)
  action.focus({preventScroll:true})

@@ -50,3 +50,4 @@ button[hidden]{display:none}
  nav{margin-top:18px}
  main{padding-bottom:4px}
 }
+.scene{touch-action:pan-y pinch-zoom}
