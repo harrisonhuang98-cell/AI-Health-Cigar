@@ -1,0 +1,40 @@
+*{box-sizing:border-box}
+body{margin:0;color:#fff9e6;background:radial-gradient(ellipse at 50% 105%,#8848dc 0,#422693 37%,#1b1553 70%,#0e1038);font-family:"Trebuchet MS",Arial,sans-serif;min-height:100svh}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+#sky svg{width:100%;height:100%}
+header,button,main,.row,nav{display:flex;align-items:center;justify-content:center}
+header{padding:clamp(14px,3.5vh,36px) 4%;gap:14px}
+button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0;transition:transform .25s}
+button:hover{transform:scale(1.07)}
+button:active{transform:scale(.93)}
+button:focus-visible{outline:4px solid #ffe651;outline-offset:7px}
+#home,h1,h2{font-family:"Arial Rounded MT Bold","Trebuchet MS",sans-serif;font-weight:1000;letter-spacing:-.04em;-webkit-text-stroke:.035em}
+#home{margin-right:auto;gap:9px;font-size:clamp(20px,2vw,32px)}
+.circle{background:#a799ff21;border:2px solid #d9d4ff55;width:48px;height:48px;border-radius:50%;box-shadow:0 4px #0f093944}
+.circle:hover{background:#7962cd}
+main{flex-direction:column;text-align:center;padding:2vh 0 8vh}
+h1{font-size:clamp(36px,min(5.9vw,8vh),94px);margin:0;text-shadow:0 .075em #573599,0 .12em .2em #14113a}
+h1:before,h1:after{content:'✦';display:inline-block;color:#ffdb55;font-size:.55em;margin:0 .75em;vertical-align:middle;transform:translateY(-.18em)}
+.row{gap:min(7vw,11vh);margin:clamp(40px,7vh,90px) 0 0}
+.book{width:min(32vw,40vh,420px);aspect-ratio: .75;position:relative;border-radius:4% 6% 6% 4%;rotate:-5deg;box-shadow:0 3px var(--rim),0 7px #fff5d2,0 9px #dac1ac,0 12px #fff6d6,0 17px var(--rim),0 30px 28px #12093c99;animation:appear .65s backwards}
+.book+ .book{rotate:5deg;animation-delay:.1s}
+.book:hover{transform:translateY(-3%) scale(1.05);rotate:0deg}
+.book svg{width:100%;border-radius:inherit}
+.book:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0005,#ffffff36 2%,transparent 5%,#0004 6%,#fff2 6.7%,transparent 8%);box-shadow:inset 0 2px 2px #fffb,inset -2px -3px 3px #0004}
+.story{width:min(92vw,920px);background:#fff4d8;color:#2c2056;border-radius:30px;box-shadow:0 7px #e4c199,0 14px #8060ea,0 26px 40px #140e45;padding:12px 12px 24px;animation:appear .45s;transform-origin:left}
+.scene{width:100%;height:clamp(220px,43vh,485px);overflow:hidden;border-radius:21px;background:radial-gradient(#444bc2,#111448)}
+.scene svg{height:100%;width:100%}
+.scene:hover{transform:none}
+h2{margin:16px 0 6px;font-size:clamp(24px,4vh,46px)}
+p{font-size:clamp(17px,2.6vh,26px);margin:0 auto 14px;max-width:94%}
+.action{margin:auto;font-weight:bold;background:#ffdb50;padding:12px 22px;border-radius:32px;box-shadow:0 4px #ed952f}
+nav{gap:24px;margin-top:34px;font-weight:bold}
+.spark{position:fixed;pointer-events:none;font-size:24px;animation:burst .65s forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(150deg) scale(.1);opacity:0}}
+@keyframes appear{from{transform:perspective(900px) rotateY(-50deg) scale(.7);opacity:0}}
+@media(max-width:650px){.row{flex-direction:column;gap:58px}.book{width:min(64vw,300px)}header{gap:8px}.circle{width:40px;height:40px}#home svg{width:36px}h1{font-size:8vw}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+
+button[hidden]{display:none}
+.scene{height:clamp(220px,min(43vh,85vw),485px)}
+@media(max-height:650px){main{padding-top:0}.scene{height:35vh}nav{margin-top:22px}header{padding-block:8px}}
