@@ -38,3 +38,15 @@ nav{gap:24px;margin-top:34px;font-weight:bold}
 button[hidden]{display:none}
 .scene{height:clamp(220px,min(43vh,85vw),485px)}
 @media(max-height:650px){main{padding-top:0}.scene{height:35vh}nav{margin-top:22px}header{padding-block:8px}}
+.scene svg{background:linear-gradient(0deg,#5454bc33,transparent)}
+@media(max-height:540px) and (orientation:landscape){
+ header{padding:4px 3%}
+ .story{display:grid;grid-template-columns:48% 1fr;align-items:center;padding:9px;gap:6px}
+ .scene{grid-row:1/4;height:52svh}
+ h2,p{margin:0 auto}
+ h2{font-size:21px}
+ p{font-size:15px}
+ .action{padding:8px 12px}
+ nav{margin-top:18px}
+ main{padding-bottom:4px}
+}
