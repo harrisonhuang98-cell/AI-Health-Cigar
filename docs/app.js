@@ -49,6 +49,15 @@ full.hidden=!document.fullscreenEnabled
 full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 document.onfullscreenchange=controls
 controls()
+const earned=stories.map((pages,i)=>pages.map((_,j)=>readSetting('star'+i+j)==='yes'))
+function markStars(){
+ main.querySelectorAll('.chapters button').forEach((b,i)=>{
+ if(earned[book][i]){
+ b.classList.add('earned')
+ b.setAttribute('aria-label',b.title+', star earned')
+ }
+ })
+}
 function bookmark(i){
  const n=Number(readSetting('page'+i))
  return Number.isInteger(n)&&stories[i][n]?n:0
@@ -74,6 +83,7 @@ function turn(n){
  <nav><button class="circle" aria-label="Previous page">${icon('M20 12H4l7-7m-7 7 7 7')}</button><div class="chapters">${stories[book].map(([name],i)=>`<button title="${name}" aria-label="Page ${i+1}, ${name}" aria-current="${i===page?'page':'false'}">${i+1}</button>`).join('')}</div><button class="circle" aria-label="${end?'Bookshelf':'Next page'}">${end?icon('M3 11l9-8 9 8v10H3Z'):icon('M4 12h16l-7-7m7 7-7 7')}</button></nav>`
  const [stage,action,prev,next]=main.querySelectorAll('.scene,.action,nav>.circle'),actor=document.querySelector('#actor')
  main.querySelectorAll('.chapters button').forEach((b,i)=>b.onclick=()=>turn(i))
+ markStars()
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  if(!reduced)actor.animate([
  {transform:'translateY(45%) scaleY(.05)',opacity:0},
@@ -83,6 +93,9 @@ function turn(n){
  actor.style.transformOrigin='center'
  actor.style.transformBox='fill-box'
  stage.onclick=action.onclick=()=>{
+ earned[book][page]=true
+ saveSetting('star'+book+page,'yes')
+ markStars()
  play(notes)
  actor.getAnimations().forEach(a=>a.cancel())
  if(!reduced&&art===rover){
