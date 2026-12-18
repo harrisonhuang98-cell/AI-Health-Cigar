@@ -1,7 +1,7 @@
 const main=document.querySelector('main')
 const names=['Johnny to the Moon','Johnny Builds to Mars']
 const flag='<path d="M0 110V-100" stroke="white" stroke-width="9"/><path d="M0-100Q40-120 105-90V-20Q55-50 0-30" fill="#ff5274"/>'+dot(49,-71,18,'#ffe465')
-const wheel=dot(0,0,55,'#15204c')+dot(0,0,36,'#79d4ee')+dot(0,-18,9,'#233961')
+const wheel='<g class="wheel">'+dot(0,0,55,'#15204c')+dot(0,0,36,'#79d4ee')+dot(0,-18,9,'#233961')+'</g>'
 const rover=group(-68,42,.8,0,wheel)+group(68,42,.8,0,wheel)+'<path d="M-102 26V-34H-40V-72H42V-34H102V26Z" fill="#ffbf33" stroke="#4b2142" stroke-width="6"/>'+dot(-18,-53,10,'#272852')+dot(18,-53,10,'#272852')
 const stories=[
  [
@@ -85,6 +85,17 @@ function turn(n){
  stage.onclick=action.onclick=()=>{
  play(notes)
  actor.getAnimations().forEach(a=>a.cancel())
+ if(!reduced&&art===rover){
+ const distance=Math.min(190,Math.max(0,stage.clientWidth*180/stage.clientHeight-116))
+ const route=[0,-1,-.5,0,.5,1,0]
+ const lift=[0,0,-32,0,-44,0,0]
+ const tilt=[0,0,12,0,-15,0,0]
+ actor.querySelectorAll('.wheel').forEach(w=>{
+ w.getAnimations().forEach(a=>a.cancel())
+ w.animate(route.map(x=>({transform:'rotate('+x*distance/44+'rad)'})),{duration:2100})
+ })
+ actor.animate(route.map((x,i)=>({transform:`translate(${x*distance}px,${lift[i]}px) rotate(${tilt[i]}deg)`})),{duration:2100})
+ }else{
  const frames=steps.map(transform=>({transform:transform||'none'}))
  if(!reduced&&art===rocket){
  if(page===1||book===0){
@@ -101,6 +112,7 @@ function turn(n){
  })
  }
  actor.animate(reduced?{opacity:[1,.6,1]}:frames,{duration:reduced?180:1400,easing:'ease-in-out'})
+ }
  const r=stage.getBoundingClientRect()
  burst(r.x+r.width/2,r.y+r.height/2,32)
  }
