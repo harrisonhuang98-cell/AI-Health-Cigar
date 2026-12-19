@@ -121,8 +121,22 @@ full.hidden=!document.fullscreenEnabled
 full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 document.onfullscreenchange=controls
 controls()
+const design=loadDesign()
+// Keep existing Mars activity IDs while inserting the blueprint, landing and return trip.
+stories[1][0]=['The backyard garage','Johnny held the bolts. “You fit the parts. I’ll try not to sneeze!”','Fit the body',rocket]
+stories[1][1][1]='Three, two, one! Johnny squeezed the throttle and the stars streaked by.'
+stories[1][2][1]='Space potatoes blocked the way. Johnny aimed the rocket’s air jets.'
+stories[1][3][1]='Under a red rock sat a robot named Pip. His batteries were flat as pancakes.'
+stories[1].unshift(['Your blueprint'])
+originalIds[1].unshift(8)
+stories[1].splice(4,0,['Red dust, soft landing','A red valley opened below. “Easy now,” Johnny whispered.','Touch down',rocket,['translateY(-100%) scale(.5)','translateY(-35%)','translateY(4%)',''],[660,440,330,220]])
+originalIds[1].splice(4,0,9)
+stories[1].push(['Home by moonlight','Pip waved both arms. Johnny flashed the headlights twice and steered for home.','Fly home',rocket,['','translateY(-110%)','translateY(-115%) scale(.3)','translateY(-40%) scale(.65)',''],[260,440,660,880,523]])
+originalIds[1].push(10)
 const earned=stories.map((pages,i)=>pages.map((_,j)=>readSetting('star'+i+originalIds[i][j])==='yes'))
 function markStars(){
+ const position=main.querySelector('.position')
+ if(position)position.classList.toggle('collected',earned[book][page])
  main.querySelectorAll('.chapters button').forEach((b,i)=>{
  if(earned[book][i]){
  b.classList.add('earned')
@@ -131,25 +145,26 @@ function markStars(){
  })
 }
 function bookmark(i){
+ if(i===1&&!design.built)return 0
  const n=Number(readSetting('page'+i))
  return Math.max(0,originalIds[i].indexOf(n))
 }
 function shelf(){
  book=-1
  main.innerHTML='<h1>Choose a book</h1><div class="row">'+names.map((name,i)=>`<button class="book" style="--rim:${i?'#a62c53':'#23238c'}" aria-label="${name}${bookmark(i)?', resume page '+(bookmark(i)+1):''}">${cover(i)}${bookmark(i)?`<span class="resume">Resume · Page ${bookmark(i)+1}</span>`:''}</button>`).join('')+'</div>'
- main.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{book=i;turn(bookmark(i))})
+ main.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{book=i;page=-1;turn(bookmark(i))})
  window.scrollTo(0,0)
 }
 home.onclick=shelf
 function finish(){
  page=stories[book].length
- saveSetting('page'+book,0)
+ saveSetting('page'+book,originalIds[book][0])
  const missing=earned[book].indexOf(false)
  const count=earned[book].filter(Boolean).length
  main.innerHTML=`<article class="story ending">
  <div class="medal">${svg(group(125,125,1,0,planet(book?'#ff9e53':'#bccafa',book?'#ed593c':'#836599')),250,250)}</div>
- <h2>${book?'Mars dance party!':'Moon mission complete!'}</h2>
- <p>${book?'Johnny bowed. His socks took an encore.':'Back home, Johnny spotted a crumb in the sky. The Moon winked.'}</p>
+ <h2>${book?'Welcome home, Captain!':'Moon mission complete!'}</h2>
+ <p>${book?'Johnny tucked the blueprint under his pillow. Tomorrow, he’d draw a seat for Pip.':'Back home, Johnny spotted a crumb in the sky. The Moon winked.'}</p>
  <p class="score">★ ${count} of ${page} stars earned</p>
  <div class="choices">${missing<0?'':'<button class="action find">Find a missing star</button>'}
  <button class="action replay">Read again</button>
@@ -163,18 +178,50 @@ function finish(){
  burst(innerWidth/2,innerHeight*.36,48)
 }
 function turn(n){
+ if(book===1){
+ if(page===0&&n>0&&main.querySelector('.studio')){award();storeDesign()}
+ if(n>1&&!design.built){
+ if(page===1&&main.querySelector('.scene')){
+ main.querySelector('p').textContent='Fit all three parts before takeoff!'
+ play([260,196])
+ return
+ }
+ n=1
+ }
+ }
  if(book<0)return
  if(n===stories[book].length)return finish()
  play([440,587])
  if(!stories[book][n])return shelf()
  page=n
  saveSetting("page"+book,originalIds[book][page])
+ if(book===1&&page===0)return workshop()
  const [title,line,label,art,steps,notes,task]=stories[book][page]
  const end=page===stories[book].length-1
- const scene=stars(900,360,110)+group(450,1535,12,0,planet(book?'#ff9255':'#bccafa','#836599'))+
- '<g id="actor">'+group(450,task?231:art===rocket?156:art===rover?245:195,task ? .63:art===rocket?.94:1,0,art)+'</g>'+(task?targets(task.items):'')
+ const custom=book===1&&art===rocket
+ const garage=custom&&page===1
+ const illustration=custom?shipArt(!garage&&page!==4):art
+ const ground=book===1&&end?planet('#55b9ff','#40db94'):planet(book?'#ff9255':'#bccafa','#836599')
+ const garageWall=`<defs><pattern id="pegboard" width="24" height="24" patternUnits="userSpaceOnUse">${dot(12,12,2,'#244364')}</pattern></defs>
+ <rect width="900" height="360" fill="#39658a"/><rect width="900" height="360" fill="url(#pegboard)"/>
+ <path d="M0 312H900V360H0" fill="#cf7556"/><path d="M0 312H900" stroke="#ffbd70" stroke-width="14"/>
+ <path d="M190 0v70M710 0v70" stroke="#20244f" stroke-width="6"/>
+ ${[190,710].map(x=>group(x,70,1,0,dot(0,10,19,'#fff7bc')+'<path d="M-46 12Q0-65 46 12Z" fill="#ffb734"/>')).join('')}`
+ const scene=(garage?garageWall:stars(900,360,110)+group(450,1535,12,0,ground))+
+ '<g id="actor">'+group(garage?410:450,garage?190:custom&&page===4?218:task?231:art===rocket?156:art===rover?245:195,garage ? .74:task ? .63:art===rocket?.94:1,0,illustration)+'</g>'+(task?targets(task.items):'')
  main.innerHTML=`<article class="story"><button class="scene" aria-label="${label}">${svg(scene,900,360,'slice')}</button><h2>${title}</h2><p>${line}</p><button class="action" aria-live="polite">${task?label+" · 0/3":label+" ✦"}</button></article>
  <nav><button class="circle" aria-label="Previous page">${icon('M20 12H4l7-7m-7 7 7 7')}</button><div class="chapters">${stories[book].map(([name],i)=>`<button title="${name}" aria-label="Page ${i+1}, ${name}" aria-current="${i===page?'page':'false'}">${i+1}</button>`).join('')}</div><button class="circle" aria-label="${end?'Finish story':'Next page'}">${end?icon('M5 21V3l14 5-14 5'):icon('M4 12h16l-7-7m7 7-7 7')}</button></nav>`
+ if(book===1){
+ const nav=main.querySelector('nav')
+ nav.classList.add('mars-nav')
+ nav.insertAdjacentHTML('beforeend',`<span class="position">Page ${page+1} of ${stories[1].length}</span>`)
+ if(custom){
+ const name=document.createElement('span')
+ name.className='ship-name'
+ name.textContent='✦ '+shipName()
+ main.querySelector('.scene').append(name)
+ }
+ }
  const [stage,action,prev,next]=main.querySelectorAll('.scene,.action,nav>.circle'),actor=document.querySelector('#actor')
  main.querySelectorAll('.chapters button').forEach((b,i)=>b.onclick=()=>turn(i))
  markStars()
@@ -215,9 +262,7 @@ function turn(n){
  action.textContent='Play again ✦'
  main.querySelector('p').textContent=task.reply
  }
- earned[book][page]=true
- saveSetting('star'+book+originalIds[book][page],'yes')
- markStars()
+ award()
  play(notes)
  actor.getAnimations().forEach(a=>a.cancel())
  if(!reduced&&art===rover){
@@ -233,13 +278,13 @@ function turn(n){
  }else{
  const frames=steps.map(transform=>({transform:transform||'none'}))
  if(!reduced&&art===rocket){
- if(!task&&(page===1||book===0)){
+ if(!task&&(page===2||book===0)){
  // Move to the return path out of sight.
  frames[2].opacity=frames[3].opacity=0
  frames[2].offset=.49
  frames[3].offset=.51
  }
- actor.querySelectorAll('path:nth-child(-n+2)').forEach(flame=>{
+ actor.querySelectorAll(custom?'.jet':'path:nth-child(-n+2)').forEach(flame=>{
  flame.style.transformBox='fill-box'
  flame.style.transformOrigin='center top'
  flame.getAnimations().forEach(a=>a.cancel())
@@ -251,6 +296,7 @@ function turn(n){
  const r=stage.getBoundingClientRect()
  burst(r.x+r.width/2,r.y+r.height/2,32)
  }
+ if(garage)assemble(stage,action)
  let start
  stage.onpointerdown=e=>{if(e.isPrimary)start=e}
  stage.onpointercancel=()=>{start=null}
@@ -278,8 +324,9 @@ function burst(x,y,n){
  setTimeout(()=>s.remove(),700)
  }
 }
-document.onpointerdown=e=>burst(e.clientX,e.clientY,8)
+document.onpointerdown=e=>{if(!e.target.closest('.paper,input'))burst(e.clientX,e.clientY,8)}
 document.onkeydown=e=>{
+ if(e.target.matches('input')||e.repeat)return
  if(e.key==='ArrowRight')turn(page+1)
  if(e.key==='ArrowLeft')turn(page-1)
  if(e.key==='Escape'&&book>=0)shelf()
